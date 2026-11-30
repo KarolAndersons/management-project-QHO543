@@ -42,6 +42,12 @@ class StudentReservationService(
             return null
         }
 
+        // 3. the event must have places left (calculated by ReservationService)
+        if (eventService.getRemainingCapacity(event) <= 0) {
+            println("Reservation failed: ${event.title} is full (0 of ${event.maxCapacity} places left).")
+            return null
+        }
+
         // Everything is OK: create the reservation as Active.
         // The remaining capacity goes down by itself because it is calculated from the reservations.
         val reservation = Reservation(generateReservationId(), student.studentId, event.eventId, "Active")

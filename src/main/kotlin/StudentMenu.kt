@@ -15,9 +15,8 @@ class StudentMenu(private val dataStore: DataStore) {
             println("2. Make an event reservation")
             println("3. View and cancel my reservations")
             println("0. Exit")
-            print("Choose an option: ")
 
-            when (readln().trim()) {
+            when (readInput("Choose an option: ")) {
                 "1" -> viewAndSearchEvents()
                 "2" -> makeReservation()
                 "3" -> viewAndCancelReservations()
@@ -42,16 +41,15 @@ class StudentMenu(private val dataStore: DataStore) {
             println("4. Search by organiser")
             println("5. Search by date (e.g. 14 Oct 2026 or Oct)")
             println("0. Back to main menu")
-            print("Choose an option: ")
 
-            when (readln().trim()) {
+            when (readInput("Choose an option: ")) {
                 "1" -> showEventsAndSelect(eventService.getAllEvents())
                 "2" -> showEventsAndSelect(eventService.searchByTitle(readSearchText("title")))
                 "3" -> showEventsAndSelect(eventService.searchByCategory(readSearchText("category")))
                 "4" -> showEventsAndSelect(eventService.searchByOrganiser(readSearchText("organiser")))
                 "5" -> showEventsAndSelect(eventService.searchByDate(readSearchText("date")))
                 "0" -> back = true
-                else -> println("Invalid option.")
+                else -> println("Invalid option. Please choose 1, 2, 3, 4, 5 or 0.")
             }
         }
     }
@@ -63,8 +61,7 @@ class StudentMenu(private val dataStore: DataStore) {
             return
         }
 
-        print("Enter an Event ID to see the details (or press Enter to go back): ")
-        val eventId = readln().trim()
+        val eventId = readInput("Enter an Event ID to see the details (or press Enter to go back): ")
         if (eventId.isEmpty()) {
             return
         }
@@ -81,21 +78,15 @@ class StudentMenu(private val dataStore: DataStore) {
     private fun makeReservation() {
         println()
         println("===== MAKE AN EVENT RESERVATION =====")
-        print("Enter your Student ID (e.g. S001): ")
-        val studentId = readln().trim()
-
-        val student = reservationService.findStudentById(studentId)
-        if (student == null) {
-            println("Student ID $studentId was not found.")
-            return
-        }
-
-        println("Student: ${student.name} (${student.studentId})")
+        val student = readStudent() ?: return
 
         // Show the events so the student can choose one
         eventService.displayEventList(eventService.getAllEvents())
-        print("Enter the Event ID you want to reserve: ")
-        val eventId = readln().trim()
+        val eventId = readInput("Enter the Event ID you want to reserve: ")
+        if (eventId.isEmpty()) {
+            println("No Event ID entered - reservation not made.")
+            return
+        }
 
         val reservation = reservationService.makeReservation(student.studentId, eventId)
         if (reservation != null) {
@@ -113,43 +104,65 @@ class StudentMenu(private val dataStore: DataStore) {
     private fun viewAndCancelReservations() {
         println()
         println("===== MY RESERVATIONS =====")
-        print("Enter your Student ID (e.g. S001): ")
-        val studentId = readln().trim()
-
-        val student = reservationService.findStudentById(studentId)
-        if (student == null) {
-            println("Student ID $studentId was not found.")
-            return
-        }
+        val student = readStudent() ?: return
 
         reservationService.displayStudentReservations(student)
         if (reservationService.getReservationsForStudent(student.studentId).isEmpty()) {
             return
         }
 
-        print("Do you want to cancel a reservation? (y/n): ")
-        val answer = readln().trim()
-        if (!answer.equals("y", ignoreCase = true)) {
+        val answer = readInput("Do you want to cancel a reservation? (y/n): ")
+        if (!answer.equals("y", ignoreCase = true) && !answer.equals("yes", ignoreCase = true)) {
             return
         }
 
-        print("Enter the Reservation ID to cancel: ")
-        val reservationId = readln().trim()
+        val reservationId = readInput("Enter the Reservation ID to cancel: ")
+        if (reservationId.isEmpty()) {
+            println("No Reservation ID entered - nothing was cancelled.")
+            return
+        }
+
         if (reservationService.cancelReservation(student.studentId, reservationId)) {
             // show the list again so the student can see the new status
             reservationService.displayStudentReservations(student)
         }
     }
 
+    // ---------- Input helpers (used by all the tasks) ----------
+
+    // Prints the message and reads one line, without extra spaces.
+    // If the input ends (no more lines to read), it returns "0" so the menus go back / exit instead of crashing.
+    private fun readInput(message: String): String {
+        print(message)
+        val line = readlnOrNull() ?: return "0"
+        return line.trim()
+    }
+
+    // Asks for the Student ID (used by Task 2 and Task 3). Returns null if it is empty or not found.
+    private fun readStudent(): Student? {
+        val studentId = readInput("Enter your Student ID (e.g. S001): ")
+        if (studentId.isEmpty()) {
+            println("Student ID cannot be empty.")
+            return null
+        }
+
+        val student = reservationService.findStudentById(studentId)
+        if (student == null) {
+            println("Student ID $studentId was not found.")
+            return null
+        }
+
+        println("Student: ${student.name} (${student.studentId})")
+        return student
+    }
+
     // Asks for the search text and does not accept an empty one
     private fun readSearchText(field: String): String {
-        print("Enter the $field to search for: ")
-        var text = readln().trim()
+        var text = readInput("Enter the $field to search for: ")
 
         while (text.isEmpty()) {
             println("Search text cannot be empty.")
-            print("Enter the $field to search for: ")
-            text = readln().trim()
+            text = readInput("Enter the $field to search for: ")
         }
 
         return text

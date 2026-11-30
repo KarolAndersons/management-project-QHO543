@@ -94,4 +94,40 @@ class StudentReservationService(
         println("Reservation ID: ${reservation.reservationId}")
         println("******************************")
     }
+
+    // Task 3: all the reservations of one student (past, current and upcoming events)
+    fun getReservationsForStudent(studentId: String): List<Reservation> {
+        return dataStore.reservations.filter { reservation -> reservation.studentId == studentId }
+    }
+
+    // Prints the student's reservations as a table with the event status and the reservation status
+    fun displayStudentReservations(student: Student) {
+        val reservations = getReservationsForStudent(student.studentId)
+
+        println()
+        println("===== RESERVATIONS FOR ${student.name} (${student.studentId}) =====")
+        if (reservations.isEmpty()) {
+            println("You have no reservations.")
+            return
+        }
+
+        println(
+            "Res ID".padEnd(8) + "Event".padEnd(31) + "Date".padEnd(13) + "Time".padEnd(7) +
+                    "Event status".padEnd(14) + "Reservation status"
+        )
+        println("-".repeat(91))
+
+        for (reservation in reservations) {
+            val event = eventService.findEventById(reservation.eventId)
+            if (event == null) {
+                println(reservation.reservationId.padEnd(8) + "Unknown event (${reservation.eventId})")
+                continue
+            }
+
+            println(
+                reservation.reservationId.padEnd(8) + event.title.padEnd(31) + event.date.padEnd(13) +
+                        event.time.padEnd(7) + eventService.getDisplayStatus(event).padEnd(14) + reservation.status
+            )
+        }
+    }
 }

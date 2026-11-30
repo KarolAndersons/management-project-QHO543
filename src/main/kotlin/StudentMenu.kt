@@ -3,6 +3,7 @@
 class StudentMenu(private val dataStore: DataStore) {
 
     private val eventService = StudentEventService(dataStore)
+    private val reservationService = StudentReservationService(dataStore, eventService)
 
     fun start() {
         var running = true
@@ -18,7 +19,7 @@ class StudentMenu(private val dataStore: DataStore) {
 
             when (readln().trim()) {
                 "1" -> viewAndSearchEvents()
-                "2" -> println("Task 2 - Make a reservation (not implemented yet)")
+                "2" -> makeReservation()
                 "3" -> println("Task 3 - View and cancel reservations (not implemented yet)")
                 "0" -> running = false
                 else -> println("Invalid option. Please choose 1, 2, 3 or 0.")
@@ -74,6 +75,22 @@ class StudentMenu(private val dataStore: DataStore) {
         } else {
             eventService.displayEventDetails(event)
         }
+    }
+
+    // ---------- Task 2: make an event reservation ----------
+    private fun makeReservation() {
+        println()
+        println("===== MAKE AN EVENT RESERVATION =====")
+        print("Enter your Student ID (e.g. S001): ")
+        val studentId = readln().trim()
+
+        val student = reservationService.findStudentById(studentId)
+        if (student == null) {
+            println("Student ID $studentId was not found.")
+            return
+        }
+
+        println("Student: ${student.name} (${student.studentId})")
     }
 
     // Asks for the search text and does not accept an empty one

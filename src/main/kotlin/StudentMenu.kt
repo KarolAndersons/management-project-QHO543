@@ -44,14 +44,35 @@ class StudentMenu(private val dataStore: DataStore) {
             print("Choose an option: ")
 
             when (readln().trim()) {
-                "1" -> eventService.displayEventList(eventService.getAllEvents())
-                "2" -> eventService.displayEventList(eventService.searchByTitle(readSearchText("title")))
-                "3" -> eventService.displayEventList(eventService.searchByCategory(readSearchText("category")))
-                "4" -> eventService.displayEventList(eventService.searchByOrganiser(readSearchText("organiser")))
-                "5" -> eventService.displayEventList(eventService.searchByDate(readSearchText("date")))
+                "1" -> showEventsAndSelect(eventService.getAllEvents())
+                "2" -> showEventsAndSelect(eventService.searchByTitle(readSearchText("title")))
+                "3" -> showEventsAndSelect(eventService.searchByCategory(readSearchText("category")))
+                "4" -> showEventsAndSelect(eventService.searchByOrganiser(readSearchText("organiser")))
+                "5" -> showEventsAndSelect(eventService.searchByDate(readSearchText("date")))
                 "0" -> back = true
                 else -> println("Invalid option.")
             }
+        }
+    }
+
+    // Shows a list of events and lets the student select one to see all its details
+    private fun showEventsAndSelect(events: List<CommunityEvent>) {
+        eventService.displayEventList(events)
+        if (events.isEmpty()) {
+            return
+        }
+
+        print("Enter an Event ID to see the details (or press Enter to go back): ")
+        val eventId = readln().trim()
+        if (eventId.isEmpty()) {
+            return
+        }
+
+        val event = eventService.findEventById(eventId)
+        if (event == null) {
+            println("No event found with ID $eventId.")
+        } else {
+            eventService.displayEventDetails(event)
         }
     }
 

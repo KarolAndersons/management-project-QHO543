@@ -1,6 +1,9 @@
 // Task 1 - View and search community events (Member A)
-// Keeps the logic for listing events. The menu only calls these methods.
+// Keeps the logic for listing, searching and showing the details of events. The menu only calls these methods.
 class StudentEventService(private val dataStore: DataStore) {
+
+    // Shared with memberB: calculates the number of reservations and the remaining capacity
+    private val reservationService = ReservationService(dataStore)
 
     fun getAllEvents(): List<CommunityEvent> {
         return dataStore.events
@@ -31,6 +34,11 @@ class StudentEventService(private val dataStore: DataStore) {
         return dataStore.events.filter { event -> field(event).contains(searchText, ignoreCase = true) }
     }
 
+    // Finds one event by its ID ("e001" also works). Returns null if it does not exist.
+    fun findEventById(eventId: String): CommunityEvent? {
+        return dataStore.events.find { event -> event.eventId.equals(eventId.trim(), ignoreCase = true) }
+    }
+
     // Prints a list of events as a table (used by "view all" and later by the searches)
     fun displayEventList(events: List<CommunityEvent>) {
         if (events.isEmpty()) {
@@ -53,5 +61,23 @@ class StudentEventService(private val dataStore: DataStore) {
         }
 
         println("${events.size} event(s) found.")
+    }
+
+    // Shows all the information the brief asks for about one event.
+    // The number of reservations and the remaining capacity are calculated, not stored.
+    fun displayEventDetails(event: CommunityEvent) {
+        println()
+        println("===== EVENT DETAILS =====")
+        println("Event ID: ${event.eventId}")
+        println("Title: ${event.title}")
+        println("Category: ${event.category}")
+        println("Organiser: ${event.organiser}")
+        println("Date: ${event.date}")
+        println("Time: ${event.time}")
+        println("Location: ${event.location}")
+        println("Maximum capacity: ${event.maxCapacity}")
+        println("Number of reservations: ${reservationService.countReservations(event.eventId)}")
+        println("Remaining capacity: ${reservationService.remainingCapacity(event.eventId)}")
+        println("Status: ${event.status}")
     }
 }

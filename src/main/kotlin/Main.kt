@@ -19,5 +19,12 @@ fun main() {
     println("E003: ${reservationService.remainingCapacity("E003")}")
 
     val eventService = EventService(dataStore)
+
     eventService.displayAllEvents()
+
+    eventService.displayUpcomingEvents()
+
+    eventService.displayCompletedEvents()
+
+    eventService.displayCancelledEvents()
 }

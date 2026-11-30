@@ -1,8 +1,9 @@
 class ReservationService(val dataStore: DataStore) {
 
-    fun countActiveReservations(eventId: String): Int {
+    fun countReservations(eventId: String): Int {
         return dataStore.reservations.count {
-            it.eventId == eventId && it.status == "Active"
+            it.eventId == eventId &&
+                    (it.status == "Active" || it.status == "Completed")
         }
     }
 
@@ -11,6 +12,6 @@ class ReservationService(val dataStore: DataStore) {
             it.eventId == eventId
         } ?: return 0
 
-        return event.maxCapacity - countActiveReservations(eventId)
+        return event.maxCapacity - countReservations(eventId)
     }
 }

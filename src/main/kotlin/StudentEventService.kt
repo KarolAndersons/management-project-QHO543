@@ -18,6 +18,11 @@ class StudentEventService(private val dataStore: DataStore) {
         return searchEvents(text) { event -> event.organiser }
     }
 
+    // Dates are stored like "14 Oct 2026", so the student can search the full date or part of it ("Oct")
+    fun searchByDate(text: String): List<CommunityEvent> {
+        return searchEvents(text) { event -> event.date }
+    }
+
     // Reusable search used by all the search options.
     // "field" chooses which part of the event is compared (title, category, ...).
     // It is not case-sensitive and also matches part of the text, e.g. "python".

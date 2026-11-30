@@ -1,6 +1,8 @@
 // Console menu for Member A (student functionality, Tasks 1-3).
-// This is the only class that reads from the keyboard - the logic will go in the service classes.
+// This is the only class that reads from the keyboard - the logic is in the service classes.
 class StudentMenu(private val dataStore: DataStore) {
+
+    private val eventService = StudentEventService(dataStore)
 
     fun start() {
         var running = true
@@ -15,7 +17,7 @@ class StudentMenu(private val dataStore: DataStore) {
             print("Choose an option: ")
 
             when (readln().trim()) {
-                "1" -> println("Task 1 - View and search events (not implemented yet)")
+                "1" -> viewAndSearchEvents()
                 "2" -> println("Task 2 - Make a reservation (not implemented yet)")
                 "3" -> println("Task 3 - View and cancel reservations (not implemented yet)")
                 "0" -> running = false
@@ -24,5 +26,24 @@ class StudentMenu(private val dataStore: DataStore) {
         }
 
         println("Goodbye!")
+    }
+
+    // ---------- Task 1: view and search community events ----------
+    private fun viewAndSearchEvents() {
+        var back = false
+
+        while (!back) {
+            println()
+            println("===== VIEW AND SEARCH EVENTS =====")
+            println("1. View all events")
+            println("0. Back to main menu")
+            print("Choose an option: ")
+
+            when (readln().trim()) {
+                "1" -> eventService.displayEventList(eventService.getAllEvents())
+                "0" -> back = true
+                else -> println("Invalid option.")
+            }
+        }
     }
 }

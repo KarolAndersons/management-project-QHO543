@@ -19,7 +19,16 @@ class EventService(val dataStore: DataStore) {
         println("Maximum capacity: ${event.maxCapacity}")
         println("Number of reservations: ${reservationService.countReservations(event.eventId)}")
         println("Remaining capacity: ${reservationService.remainingCapacity(event.eventId)}")
-        println("Status: ${event.status}")
+
+        // Display Full when an upcoming event has no remaining capacity
+        if (event.status == "Upcoming" &&
+            reservationService.remainingCapacity(event.eventId) == 0
+        ) {
+            println("Status: Full")
+        } else {
+            println("Status: ${event.status}")
+        }
+
         println("--------------------------------")
     }
 

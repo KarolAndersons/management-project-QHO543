@@ -144,19 +144,34 @@ class StudentReservationService(
             return false
         }
 
-        if (reservation.status != "Active") {
-            println("Cancellation failed: only Active reservations can be cancelled.")
+        // these reservations can't be cancelled by the student
+        when (reservation.status) {
+            "Completed" -> {
+                println("Cancellation failed: reservation ${reservation.reservationId} is Completed (the event has already happened).")
+                return false
+            }
+            "User Cancelled" -> {
+                println("Cancellation failed: reservation ${reservation.reservationId} is already cancelled.")
+                return false
+            }
+            "Event Cancelled" -> {
+                println("Cancellation failed: the event of reservation ${reservation.reservationId} was cancelled by the administrator.")
+                return false
+            }
+        }
+
+        // only Active reservations for an Upcoming event can be cancelled
+        val reservationEvent = eventService.findEventById(reservation.eventId)
+        if (reservation.status != "Active" || reservationEvent == null || reservationEvent.status != "Upcoming") {
+            println("Cancellation failed: only Active reservations for upcoming events can be cancelled.")
             return false
         }
 
         reservation.status = "User Cancelled"
-        println("Reservation ${reservation.reservationId} has been cancelled.")
+        println("Reservation ${reservation.reservationId} for ${reservationEvent.title} has been cancelled.")
 
         // The place goes back to the event because User Cancelled reservations are not counted
-        val event = eventService.findEventById(reservation.eventId)
-        if (event != null) {
-            println("Places left for ${event.title}: ${eventService.getRemainingCapacity(event)}")
-        }
+        println("Places left for ${reservationEvent.title}: ${eventService.getRemainingCapacity(reservationEvent)}")
         return true
     }
 }

@@ -48,11 +48,27 @@ class StudentReservationService(
             return null
         }
 
+        // 4. the student cannot reserve the same event twice
+        val existingReservation = findExistingReservation(student.studentId, event.eventId)
+        if (existingReservation != null) {
+            println("Reservation failed: you already have reservation ${existingReservation.reservationId} for ${event.title}.")
+            return null
+        }
+
         // Everything is OK: create the reservation as Active.
         // The remaining capacity goes down by itself because it is calculated from the reservations.
         val reservation = Reservation(generateReservationId(), student.studentId, event.eventId, "Active")
         dataStore.reservations.add(reservation)
         return reservation
+    }
+
+    // Looks for a reservation of this student for this event that still counts (Active or Completed).
+    // A "User Cancelled" reservation does not count, so the student can book the event again.
+    private fun findExistingReservation(studentId: String, eventId: String): Reservation? {
+        return dataStore.reservations.find { reservation ->
+            reservation.studentId == studentId && reservation.eventId == eventId &&
+                    (reservation.status == "Active" || reservation.status == "Completed")
+        }
     }
 
     // Prints the confirmation in the exact format from the brief

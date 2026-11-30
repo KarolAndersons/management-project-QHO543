@@ -38,6 +38,7 @@ class StudentMenu(private val dataStore: DataStore) {
             println("1. View all events")
             println("2. Search by title")
             println("3. Search by category")
+            println("4. Search by organiser")
             println("0. Back to main menu")
             print("Choose an option: ")
 
@@ -45,6 +46,7 @@ class StudentMenu(private val dataStore: DataStore) {
                 "1" -> eventService.displayEventList(eventService.getAllEvents())
                 "2" -> eventService.displayEventList(eventService.searchByTitle(readSearchText("title")))
                 "3" -> eventService.displayEventList(eventService.searchByCategory(readSearchText("category")))
+                "4" -> eventService.displayEventList(eventService.searchByOrganiser(readSearchText("organiser")))
                 "0" -> back = true
                 else -> println("Invalid option.")
             }

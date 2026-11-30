@@ -14,6 +14,10 @@ class StudentEventService(private val dataStore: DataStore) {
         return searchEvents(text) { event -> event.category }
     }
 
+    fun searchByOrganiser(text: String): List<CommunityEvent> {
+        return searchEvents(text) { event -> event.organiser }
+    }
+
     // Reusable search used by all the search options.
     // "field" chooses which part of the event is compared (title, category, ...).
     // It is not case-sensitive and also matches part of the text, e.g. "python".

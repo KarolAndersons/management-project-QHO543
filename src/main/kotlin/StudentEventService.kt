@@ -6,6 +6,18 @@ class StudentEventService(private val dataStore: DataStore) {
         return dataStore.events
     }
 
+    fun searchByTitle(text: String): List<CommunityEvent> {
+        return searchEvents(text) { event -> event.title }
+    }
+
+    // Reusable search used by all the search options.
+    // "field" chooses which part of the event is compared (title, category, ...).
+    // It is not case-sensitive and also matches part of the text, e.g. "python".
+    private fun searchEvents(text: String, field: (CommunityEvent) -> String): List<CommunityEvent> {
+        val searchText = text.trim()
+        return dataStore.events.filter { event -> field(event).contains(searchText, ignoreCase = true) }
+    }
+
     // Prints a list of events as a table (used by "view all" and later by the searches)
     fun displayEventList(events: List<CommunityEvent>) {
         if (events.isEmpty()) {

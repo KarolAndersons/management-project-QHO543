@@ -36,14 +36,30 @@ class StudentMenu(private val dataStore: DataStore) {
             println()
             println("===== VIEW AND SEARCH EVENTS =====")
             println("1. View all events")
+            println("2. Search by title")
             println("0. Back to main menu")
             print("Choose an option: ")
 
             when (readln().trim()) {
                 "1" -> eventService.displayEventList(eventService.getAllEvents())
+                "2" -> eventService.displayEventList(eventService.searchByTitle(readSearchText("title")))
                 "0" -> back = true
                 else -> println("Invalid option.")
             }
         }
+    }
+
+    // Asks for the search text and does not accept an empty one
+    private fun readSearchText(field: String): String {
+        print("Enter the $field to search for: ")
+        var text = readln().trim()
+
+        while (text.isEmpty()) {
+            println("Search text cannot be empty.")
+            print("Enter the $field to search for: ")
+            text = readln().trim()
+        }
+
+        return text
     }
 }

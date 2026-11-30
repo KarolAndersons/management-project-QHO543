@@ -1,3 +1,9 @@
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.ResolverStyle
+import java.util.Locale
+
 class EventService(val dataStore: DataStore) {
 
     val reservationService = ReservationService(dataStore)
@@ -53,5 +59,116 @@ class EventService(val dataStore: DataStore) {
                 displayEvent(event)
             }
         }
+    }
+
+    fun generateEventId(): String {
+        val highestId = dataStore.events.maxOfOrNull {
+            it.eventId.removePrefix("E").toInt()
+        } ?: 0
+
+        return "E" + (highestId + 1).toString().padStart(3, '0')
+    }
+
+    fun isValidDate(date: String): Boolean {
+        val formatter = DateTimeFormatter
+            .ofPattern("dd MMM uuuu", Locale.ENGLISH)
+            .withResolverStyle(ResolverStyle.STRICT)
+
+        return try {
+            val parsedDate = LocalDate.parse(date, formatter)
+            parsedDate.format(formatter) == date
+        } catch (e: java.time.format.DateTimeParseException) {
+            false
+        }
+    }
+
+    fun isValidTime(time: String): Boolean {
+        val formatter = DateTimeFormatter
+            .ofPattern("HH:mm")
+            .withResolverStyle(ResolverStyle.STRICT)
+
+        return try {
+            val parsedTime = LocalTime.parse(time, formatter)
+            parsedTime.format(formatter) == time
+        } catch (e: java.time.format.DateTimeParseException) {
+            false
+        }
+    }
+
+    fun addEvent() {
+        println("===== ADD NEW EVENT =====")
+
+        print("Enter title: ")
+        val title = readln().trim()
+
+        print("Enter category: ")
+        val category = readln().trim()
+
+        print("Enter organiser: ")
+        val organiser = readln().trim()
+
+        print("Enter date (dd MMM yyyy): ")
+        val date = readln().trim()
+
+        print("Enter time (HH:mm): ")
+        val time = readln().trim()
+
+        print("Enter location: ")
+        val location = readln().trim()
+
+        print("Enter maximum capacity: ")
+        val capacityInput = readln().trim()
+
+        // Validate empty fields
+        if (title.isBlank() || category.isBlank() ||
+            organiser.isBlank() || date.isBlank() ||
+            time.isBlank() || location.isBlank() ||
+            capacityInput.isBlank()
+        ) {
+            println("Error: All fields must be completed.")
+            return
+        }
+
+        // Validate capacity
+        val maxCapacity = capacityInput.toIntOrNull()
+
+        if (maxCapacity == null || maxCapacity <= 0) {
+            println("Error: Capacity must be a positive integer.")
+            return
+        }
+
+        // Validate date
+        if (!isValidDate(date)) {
+            println("Error: Invalid date format. Use dd MMM yyyy.")
+            return
+        }
+
+        // Validate time
+        if (!isValidTime(time)) {
+            println("Error: Invalid time format. Use HH:mm.")
+            return
+        }
+
+        // Generate a unique event ID
+        val eventId = generateEventId()
+
+        // Create the new event
+        val newEvent = CommunityEvent(
+            eventId,
+            title,
+            category,
+            organiser,
+            date,
+            time,
+            location,
+            maxCapacity,
+            "Upcoming"
+        )
+
+        // Add the event to the data store
+        dataStore.events.add(newEvent)
+
+        println("Event added successfully.")
+        println("New Event ID: $eventId")
     }
 }

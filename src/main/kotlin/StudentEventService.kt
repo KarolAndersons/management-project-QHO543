@@ -34,6 +34,20 @@ class StudentEventService(private val dataStore: DataStore) {
         return dataStore.events.filter { event -> field(event).contains(searchText, ignoreCase = true) }
     }
 
+    fun getRemainingCapacity(event: CommunityEvent): Int {
+        return reservationService.remainingCapacity(event.eventId)
+    }
+
+    // Status shown to the student: Upcoming, Full, Completed or Cancelled.
+    // "Full" is worked out from the reservations - the stored status is NOT changed
+    // (agreed with memberB, so an upcoming event that is full can still be cancelled in Task 6).
+    fun getDisplayStatus(event: CommunityEvent): String {
+        if (event.status == "Upcoming" && getRemainingCapacity(event) <= 0) {
+            return "Full"
+        }
+        return event.status
+    }
+
     // Finds one event by its ID ("e001" also works). Returns null if it does not exist.
     fun findEventById(eventId: String): CommunityEvent? {
         return dataStore.events.find { event -> event.eventId.equals(eventId.trim(), ignoreCase = true) }
@@ -56,7 +70,7 @@ class StudentEventService(private val dataStore: DataStore) {
         for (event in events) {
             println(
                 event.eventId.padEnd(6) + event.title.padEnd(31) + event.category.padEnd(14) +
-                        event.organiser.padEnd(15) + event.date.padEnd(13) + event.time.padEnd(7) + event.status
+                        event.organiser.padEnd(15) + event.date.padEnd(13) + event.time.padEnd(7) + getDisplayStatus(event)
             )
         }
 
@@ -77,7 +91,7 @@ class StudentEventService(private val dataStore: DataStore) {
         println("Location: ${event.location}")
         println("Maximum capacity: ${event.maxCapacity}")
         println("Number of reservations: ${reservationService.countReservations(event.eventId)}")
-        println("Remaining capacity: ${reservationService.remainingCapacity(event.eventId)}")
-        println("Status: ${event.status}")
+        println("Remaining capacity: ${getRemainingCapacity(event)}")
+        println("Status: ${getDisplayStatus(event)}")
     }
 }

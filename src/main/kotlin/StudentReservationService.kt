@@ -31,10 +31,14 @@ class StudentReservationService(
             return null
         }
 
-        // 2. the event must exist
+        // 2. the event must exist and be available (only Upcoming events can be reserved)
         val event = eventService.findEventById(eventId)
         if (event == null) {
             println("Reservation failed: event $eventId does not exist.")
+            return null
+        }
+        if (event.status != "Upcoming") {
+            println("Reservation failed: ${event.title} is ${event.status} and cannot be reserved.")
             return null
         }
 

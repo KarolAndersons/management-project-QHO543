@@ -130,4 +130,33 @@ class StudentReservationService(
             )
         }
     }
+
+    // Task 3: cancels one of the student's reservations.
+    // The reservation is NOT deleted - its status changes to "User Cancelled" so it stays in the history.
+    // Returns true if it was cancelled.
+    fun cancelReservation(studentId: String, reservationId: String): Boolean {
+        // the reservation must exist and belong to this student
+        val reservation = dataStore.reservations.find { reservation ->
+            reservation.reservationId.equals(reservationId.trim(), ignoreCase = true) && reservation.studentId == studentId
+        }
+        if (reservation == null) {
+            println("Cancellation failed: reservation $reservationId was not found in your reservations.")
+            return false
+        }
+
+        if (reservation.status != "Active") {
+            println("Cancellation failed: only Active reservations can be cancelled.")
+            return false
+        }
+
+        reservation.status = "User Cancelled"
+        println("Reservation ${reservation.reservationId} has been cancelled.")
+
+        // The place goes back to the event because User Cancelled reservations are not counted
+        val event = eventService.findEventById(reservation.eventId)
+        if (event != null) {
+            println("Places left for ${event.title}: ${eventService.getRemainingCapacity(event)}")
+        }
+        return true
+    }
 }

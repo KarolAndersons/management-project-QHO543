@@ -123,6 +123,22 @@ class StudentMenu(private val dataStore: DataStore) {
         }
 
         reservationService.displayStudentReservations(student)
+        if (reservationService.getReservationsForStudent(student.studentId).isEmpty()) {
+            return
+        }
+
+        print("Do you want to cancel a reservation? (y/n): ")
+        val answer = readln().trim()
+        if (!answer.equals("y", ignoreCase = true)) {
+            return
+        }
+
+        print("Enter the Reservation ID to cancel: ")
+        val reservationId = readln().trim()
+        if (reservationService.cancelReservation(student.studentId, reservationId)) {
+            // show the list again so the student can see the new status
+            reservationService.displayStudentReservations(student)
+        }
     }
 
     // Asks for the search text and does not accept an empty one

@@ -91,6 +91,22 @@ class StudentMenu(private val dataStore: DataStore) {
         }
 
         println("Student: ${student.name} (${student.studentId})")
+
+        // Show the events so the student can choose one
+        eventService.displayEventList(eventService.getAllEvents())
+        print("Enter the Event ID you want to reserve: ")
+        val eventId = readln().trim()
+
+        val reservation = reservationService.makeReservation(student.studentId, eventId)
+        if (reservation != null) {
+            reservationService.printConfirmation(reservation)
+
+            // Show that the remaining capacity was updated
+            val event = eventService.findEventById(reservation.eventId)
+            if (event != null) {
+                println("Places left for ${event.title}: ${eventService.getRemainingCapacity(event)}")
+            }
+        }
     }
 
     // Asks for the search text and does not accept an empty one

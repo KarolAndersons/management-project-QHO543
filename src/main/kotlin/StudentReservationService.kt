@@ -20,4 +20,52 @@ class StudentReservationService(
 
         return "R" + (highestNumber + 1).toString().padStart(3, '0')
     }
+
+    // Task 2: checks the reservation and, if everything is OK, creates it.
+    // Returns the new reservation, or null if a check fails (the reason is printed).
+    fun makeReservation(studentId: String, eventId: String): Reservation? {
+        // 1. the student must exist
+        val student = findStudentById(studentId)
+        if (student == null) {
+            println("Reservation failed: student $studentId does not exist.")
+            return null
+        }
+
+        // 2. the event must exist
+        val event = eventService.findEventById(eventId)
+        if (event == null) {
+            println("Reservation failed: event $eventId does not exist.")
+            return null
+        }
+
+        // Everything is OK: create the reservation as Active.
+        // The remaining capacity goes down by itself because it is calculated from the reservations.
+        val reservation = Reservation(generateReservationId(), student.studentId, event.eventId, "Active")
+        dataStore.reservations.add(reservation)
+        return reservation
+    }
+
+    // Prints the confirmation in the exact format from the brief
+    fun printConfirmation(reservation: Reservation) {
+        val student = findStudentById(reservation.studentId)
+        val event = eventService.findEventById(reservation.eventId)
+        if (student == null || event == null) {
+            return
+        }
+
+        println()
+        println("******************************")
+        println("CAMPUS COMMUNITY")
+        println("EVENT RESERVATION")
+        println()
+        println("Student: ${student.name}")
+        println("Student ID: ${student.studentId}")
+        println("Event: ${event.title}")
+        println("Category: ${event.category}")
+        println("Date: ${event.date}")
+        println("Time: ${event.time}")
+        println("Location: ${event.location}")
+        println("Reservation ID: ${reservation.reservationId}")
+        println("******************************")
+    }
 }

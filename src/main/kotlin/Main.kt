@@ -2,12 +2,24 @@ fun main() {
     val dataStore = DataStore()
     val eventService = EventService(dataStore)
 
-    println("Events before adding: ${dataStore.events.size}")
-
-    eventService.addEvent()
-
-    println("Events after adding: ${dataStore.events.size}")
-
+    println("===== BEFORE CANCELLATION =====")
     eventService.displayAllEvents()
+
+    println("===== RESERVATIONS BEFORE CANCELLATION =====")
+    for (reservation in dataStore.reservations) {
+        println("${reservation.reservationId} | ${reservation.eventId} | ${reservation.status}")
+    }
+
+    eventService.cancelEvent()
+
+    println("===== AFTER CANCELLATION =====")
+    eventService.displayAllEvents()
+
+    println("===== RESERVATIONS AFTER CANCELLATION =====")
+    for (reservation in dataStore.reservations) {
+        println("${reservation.reservationId} | ${reservation.eventId} | ${reservation.status}")
+    }
+
     eventService.displayUpcomingEvents()
+    eventService.displayCancelledEvents()
 }

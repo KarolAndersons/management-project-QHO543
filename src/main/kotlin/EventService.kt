@@ -269,4 +269,41 @@ class EventService(val dataStore: DataStore) {
 
         println("Event updated successfully.")
     }
+
+    fun cancelEvent() {
+        println("===== CANCEL EVENT =====")
+
+        print("Enter Event ID: ")
+        val eventId = readln().trim()
+
+        val event = dataStore.events.find {
+            it.eventId == eventId
+        }
+
+        // Check if the event exists
+        if (event == null) {
+            println("Error: Event not found.")
+            return
+        }
+
+        // Check if the event can be cancelled
+        if (event.status != "Upcoming") {
+            println("Error: Only upcoming events can be cancelled.")
+            return
+        }
+
+        // Change the event status to Cancelled
+        event.status = "Cancelled"
+
+        // Cancel all active reservations for this event
+        for (reservation in dataStore.reservations) {
+            if (reservation.eventId == eventId &&
+                reservation.status == "Active"
+            ) {
+                reservation.status = "Event Cancelled"
+            }
+        }
+
+        println("Event cancelled successfully.")
+    }
 }

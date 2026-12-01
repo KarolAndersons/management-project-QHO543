@@ -180,4 +180,93 @@ class EventService(val dataStore: DataStore) {
         println("Event added successfully.")
         println("New Event ID: $eventId")
     }
+
+    fun editEvent() {
+        println("===== EDIT EVENT =====")
+
+        print("Enter Event ID: ")
+        val eventId = readln().trim()
+
+        val event = dataStore.events.find {
+            it.eventId == eventId
+        }
+
+        if (event == null) {
+            println("Error: Event not found.")
+            return
+        }
+
+        println("Event found:")
+        displayEvent(event)
+
+        print("Enter new title: ")
+        val title = readln().trim()
+
+        print("Enter new category: ")
+        val category = readln().trim()
+
+        print("Enter new organiser: ")
+        val organiser = readln().trim()
+
+        print("Enter new date (dd MMM yyyy): ")
+        val date = readln().trim()
+
+        print("Enter new time (HH:mm): ")
+        val time = readln().trim()
+
+        print("Enter new location: ")
+        val location = readln().trim()
+
+        print("Enter new maximum capacity: ")
+        val capacityInput = readln().trim()
+
+        // Validate empty fields
+        if (title.isBlank() || category.isBlank() ||
+            organiser.isBlank() || date.isBlank() ||
+            time.isBlank() || location.isBlank() ||
+            capacityInput.isBlank()
+        ) {
+            println("Error: All fields must be completed.")
+            return
+        }
+
+        // Validate capacity
+        val maxCapacity = capacityInput.toIntOrNull()
+
+        if (maxCapacity == null || maxCapacity <= 0) {
+            println("Error: Capacity must be a positive integer.")
+            return
+        }
+
+        // Validate date
+        if (!isValidDate(date)) {
+            println("Error: Invalid date format. Use dd MMM yyyy.")
+            return
+        }
+
+        // Validate time
+        if (!isValidTime(time)) {
+            println("Error: Invalid time format. Use HH:mm.")
+            return
+        }
+
+        // Validate capacity against existing reservations
+        val reservationCount = reservationService.countReservations(eventId)
+
+        if (maxCapacity < reservationCount) {
+            println("Error: Capacity cannot be lower than the number of existing reservations.")
+            return
+        }
+
+        // Update event details
+        event.title = title
+        event.category = category
+        event.organiser = organiser
+        event.date = date
+        event.time = time
+        event.location = location
+        event.maxCapacity = maxCapacity
+
+        println("Event updated successfully.")
+    }
 }
